@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NAZ Atölye" />
+  <meta name="theme-color" content="#111827" />
+  <title>NAZ Atölye Takip</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --dark: #111827;
+      --accent: #dc2626;
+      --accent2: #f59e0b;
+      --good: #059669;
+      --bad: #dc2626;
+      --warn: #d97706;
+      --soft: #f9fafb;
+      --shadow: 0 12px 30px rgba(17, 24, 39, .08);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { min-height: 100vh; padding-bottom: 92px; }
+    .app { max-width: 940px; margin: 0 auto; }
+    header {
+      position: sticky; top: 0; z-index: 8;
+      padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
+      background: linear-gradient(135deg, #111827, #1f2937 62%, #991b1b);
+      color: white; box-shadow: var(--shadow);
+      border-bottom-left-radius: 24px; border-bottom-right-radius: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center;
+      background: linear-gradient(135deg, #ef4444, #111827); color: #fff; font-weight: 900; letter-spacing: -1px;
+      box-shadow: 0 8px 18px rgba(0,0,0,.28);
+    }
+    .brand h1 { margin: 0; font-size: 20px; line-height: 1.1; }
+    .brand p { margin: 4px 0 0; color: rgba(255,255,255,.78); font-size: 13px; }
+    .quickbar { display: flex; gap: 8px; overflow-x: auto; padding-top: 12px; scrollbar-width: none; }
+    .quickbar::-webkit-scrollbar { display:none; }
+    .pill { white-space: nowrap; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.10); color: white; border-radius: 999px; padding: 9px 12px; font-size: 13px; }
+    main { padding: 16px; }
+    .view { display:none; }
+    .view.active { display:block; animation: fade .18s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px);} to {opacity:1; transform:none;} }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid.one { grid-template-columns: 1fr; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); margin-bottom: 14px; }
+    .stat { min-height: 104px; display:flex; flex-direction:column; justify-content:space-between; }
+    .stat .label { font-size: 12px; color: var(--muted); }
+    .stat .value { font-size: 23px; font-weight: 850; letter-spacing: -.4px; }
+    .stat .hint { font-size: 12px; color: var(--muted); }
+    h2 { margin: 2px 0 12px; font-size: 20px; }
+    h3 { margin: 0 0 10px; font-size: 16px; }
+    label { display:block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%; border: 1px solid var(--line); background: #fff; color: var(--text); border-radius: 12px;
+      padding: 12px; font-size: 16px; outline: none; transition: .15s border-color, .15s box-shadow;
+    }
+    input:focus, select:focus, textarea:focus { border-color: #f87171; box-shadow: 0 0 0 4px rgba(248,113,113,.15); }
+    textarea { min-height: 84px; resize: vertical; }
+    .row { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row3 { display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .field { margin-bottom: 10px; }
+    button {
+      border: 0; border-radius: 13px; padding: 12px 14px; font-weight: 750; font-size: 15px;
+      background: var(--dark); color: #fff; cursor: pointer; touch-action: manipulation;
+    }
+    button.secondary { background: #eef2f7; color: var(--text); border: 1px solid var(--line); }
+    button.danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    button.good { background: #dcfce7; color: #065f46; border: 1px solid #bbf7d0; }
+    button.warn { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .btns { display:flex; gap: 8px; flex-wrap: wrap; }
+    .btns button { flex: 1 1 auto; }
+    .list { display:flex; flex-direction:column; gap: 10px; }
+    .item { border: 1px solid var(--line); background: var(--soft); border-radius: 16px; padding: 12px; }
+    .itemTop { display:flex; justify-content:space-between; gap: 10px; align-items:flex-start; }
+    .title { font-weight: 850; }
+    .meta { color: var(--muted); font-size: 13px; margin-top: 4px; line-height: 1.45; }
+    .badge { display:inline-flex; align-items:center; gap: 4px; border-radius: 999px; padding: 5px 8px; font-size: 12px; font-weight: 750; white-space: nowrap; }
+    .badge.good { background:#dcfce7; color:#065f46; }
+    .badge.bad { background:#fee2e2; color:#991b1b; }
+    .badge.warn { background:#fef3c7; color:#92400e; }
+    .badge.dark { background:#e5e7eb; color:#374151; }
+    .money { font-weight: 850; }
+    .pos { color: var(--good); } .neg { color: var(--bad); }
+    .empty { color: var(--muted); font-size: 14px; text-align:center; padding: 18px; border: 1px dashed var(--line); border-radius: 16px; background: #fff; }
+    .tabs {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 12;
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+      background: rgba(255,255,255,.92); backdrop-filter: blur(18px); border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px;
+    }
+    .tab {
+      background: transparent; color: var(--muted); border-radius: 14px; padding: 8px 2px 7px; font-size: 10px; font-weight: 750;
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 3px;
+    }
+    .tab span { font-size: 19px; line-height: 1; }
+    .tab.active { background:#111827; color:#fff; }
+    .search { margin-bottom: 12px; }
+    .resultBox { background:#111827; color:#fff; border-radius: 18px; padding: 14px; margin-top: 10px; }
+    .resultBox .big { font-size: 30px; font-weight: 900; margin: 6px 0; }
+    .small { font-size: 12px; color: var(--muted); }
+    .resultBox .small { color: rgba(255,255,255,.72); }
+    details { border: 1px solid var(--line); border-radius: 16px; background:#fff; margin-bottom: 12px; overflow: hidden; }
+    summary { padding: 13px 14px; font-weight: 850; cursor: pointer; }
+    details .inside { padding: 0 14px 14px; }
+    .toast { position: fixed; left: 16px; right: 16px; bottom: 92px; z-index: 30; display:none; background: #111827; color:#fff; padding: 13px 14px; border-radius: 16px; box-shadow: var(--shadow); font-weight: 750; text-align:center; }
+    .toast.show { display:block; animation: fade .18s ease; }
+    .mutedLink { color: var(--muted); text-decoration: none; }
+    .tableish { display:grid; gap: 8px; }
+    .line { height:1px; background:var(--line); margin:10px 0; }
+    .dangerZone { border-color:#fecaca; background:#fff7f7; }
+    @media (max-width: 390px) {
+      .tabs { grid-template-columns: repeat(3, 1fr); }
+      body { padding-bottom: 138px; }
+      .toast { bottom: 144px; }
+      .grid, .row, .row3 { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 760px) {
+      .grid { grid-template-columns: repeat(4, 1fr); }
+      .twocol { display:grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items:start; }
+      .tabs { max-width: 940px; left: 50%; transform: translateX(-50%); border-radius: 22px 22px 0 0; }
+    }
+    @media print { header, .tabs, button, .quickbar { display:none !important; } body { padding:0; background:#fff; } .card { box-shadow:none; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">NAZ</div>
+        <div>
+          <h1>NAZ Atölye Takip</h1>
+          <p>Cari • Sipariş • Fiyat • Kasa • Lazer Notları</p>
+        </div>
+      </div>
+      <div class="quickbar">
+        <button class="pill" onclick="openView('customers'); document.getElementById('customerName').focus();">+ Müşteri</button>
+        <button class="pill" onclick="openView('orders'); document.getElementById('orderTitle').focus();">+ Sipariş</button>
+        <button class="pill" onclick="openView('cari'); document.getElementById('txAmount').focus();">+ Cari</button>
+        <button class="pill" onclick="openView('calc');">Fiyat Hesapla</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="dashboard" class="view active">
+        <h2>Bugünkü durum</h2>
+        <div class="grid">
+          <div class="card stat"><div class="label">Toplam alacak</div><div id="statReceivable" class="value">0 TL</div><div class="hint">Cari + sipariş kalanları</div></div>
+          <div class="card stat"><div class="label">Bugünkü tahsilat</div><div id="statTodayIncome" class="value">0 TL</div><div class="hint">Bugün girilen tahsilatlar</div></div>
+          <div class="card stat"><div class="label">Açık sipariş</div><div id="statOpenOrders" class="value">0</div><div class="hint">Teslim edilmemiş işler</div></div>
+          <div class="card stat"><div class="label">Müşteri</div><div id="statCustomers" class="value">0</div><div class="hint">Kayıtlı cari kart</div></div>
+        </div>
+        <div class="twocol">
+          <div class="card">
+            <h3>Yaklaşan teslimler</h3>
+            <div id="dashDue" class="list"></div>
+          </div>
+          <div class="card">
+            <h3>Borcu olanlar</h3>
+            <div id="dashDebtors" class="list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="customers" class="view">
+        <h2>Müşteri kartları</h2>
+        <details open>
+          <summary>Yeni müşteri ekle</summary>
+          <div class="inside">
+            <div class="field"><label>Ad Soyad / Firma</label><input id="customerName" placeholder="Örn: Ahmet Usta / Özer Pide" /></div>
+            <div class="row">
+              <div class="field"><label>Telefon</label><input id="customerPhone" inputmode="tel" placeholder="05xx xxx xx xx" /></div>
+              <div class="field"><label>Etiket</label><input id="customerTag" placeholder="Esnaf, okul, düğün vb." /></div>
+            </div>
+            <div class="field"><label>Adres</label><input id="customerAddress" placeholder="İsteğe bağlı" /></div>
+            <div class="field"><label>Not</label><textarea id="customerNote" placeholder="Örn: Acele işleri olur, gold pleksi sever"></textarea></div>
+            <button onclick="addCustomer()">Müşteriyi Kaydet</button>
+          </div>
+        </details>
+        <input class="search" id="customerSearch" placeholder="Müşteri ara..." oninput="renderAll()" />
+        <div id="customerList" class="list"></div>
+      </section>
+
+      <section id="cari" class="view">
+        <h2>Cari hareket</h2>
+        <div class="card">
+          <div class="field"><label>Müşteri</label><select id="txCustomer"></select></div>
+          <div class="row">
+            <div class="field"><label>Hareket tipi</label><select id="txType"><option value="alacak">Alacak yaz</option><option value="tahsilat">Tahsilat gir</option></select></div>
+            <div class="field"><label>Tutar</label><input id="txAmount" type="number" inputmode="decimal" placeholder="0" /></div>
+          </div>
+          <div class="field"><label>Açıklama</label><input id="txDesc" placeholder="Örn: Magnet işi / kapora / ödeme" /></div>
+          <div class="field"><label>Tarih</label><input id="txDate" type="date" /></div>
+          <button onclick="addTransaction()">Cari Hareket Kaydet</button>
+        </div>
+        <div class="card">
+          <h3>Cari döküm</h3>
+          <input class="search" id="cariSearch" placeholder="Cari ara..." oninput="renderAll()" />
+          <div id="txList" class="list"></div>
+        </div>
+      </section>
+
+      <section id="orders" class="view">
+        <h2>Siparişler</h2>
+        <details open>
+          <summary>Yeni sipariş ekle</summary>
+          <div class="inside">
+            <div class="field"><label>Müşteri</label><select id="orderCustomer"></select></div>
+            <div class="field"><label>İş adı</label><input id="orderTitle" placeholder="Örn: 50 adet nişan magnet" /></div>
+            <div class="row3">
+              <div class="field"><label>Malzeme</label><input id="orderMaterial" placeholder="MDF / pleksi" /></div>
+              <div class="field"><label>Adet</label><input id="orderQty" type="number" inputmode="numeric" placeholder="1" /></div>
+              <div class="field"><label>Teslim tarihi</label><input id="orderDue" type="date" /></div>
+            </div>
+            <div class="row">
+              <div class="field"><label>Toplam fiyat</label><input id="orderTotal" type="number" inputmode="decimal" placeholder="0" /></div>
+              <div class="field"><label>Kapora / ödenen</label><input id="orderPaid" type="number" inputmode="decimal" placeholder="0" /></div>
+            </div>
+            <div class="field"><label>Durum</label><select id="orderStatus"><option>Bekliyor</option><option>Üretimde</option><option>Hazır</option><option>Teslim Edildi</option><option>İptal</option></select></div>
+            <div class="field"><label>Not</label><textarea id="orderNote" placeholder="Ölçü, özel istek, renk, teslim detayı..."></textarea></div>
+            <button onclick="addOrder()">Siparişi Kaydet</button>
+          </div>
+        </details>
+        <div class="card">
+          <div class="row">
+            <div class="field"><label>Arama</label><input id="orderSearch" placeholder="Sipariş ara..." oninput="renderAll()" /></div>
+            <div class="field"><label>Durum filtresi</label><select id="orderFilter" onchange="renderAll()"><option value="all">Hepsi</option><option>Bekliyor</option><option>Üretimde</option><option>Hazır</option><option>Teslim Edildi</option><option>İptal</option></select></div>
+          </div>
+          <div id="orderList" class="list"></div>
+        </div>
+      </section>
+
+      <section id="calc" class="view">
+        <h2>Fiyat hesaplama</h2>
+        <div class="card">
+          <div class="field"><label>Ürün / İş adı</label><input id="calcTitle" placeholder="Örn: 30x30 ışıklı duvar dekor" /></div>
+          <div class="row">
+            <div class="field"><label>Malzeme</label><select id="calcMaterial" onchange="fillMaterialPrice(); calculatePrice();"><option value="MDF 2.7 mm" data-price="0.08">MDF 2.7 mm</option><option value="MDF 3 mm" data-price="0.09">MDF 3 mm</option><option value="Siyah MDF" data-price="0.11">Siyah MDF</option><option value="Şeffaf pleksi" data-price="0.20">Şeffaf pleksi</option><option value="Gold pleksi" data-price="0.28">Gold pleksi</option><option value="Metal / Zippo" data-price="0.00">Metal / Zippo</option><option value="Diğer" data-price="0.00">Diğer</option></select></div>
+            <div class="field"><label>cm² malzeme birim fiyatı</label><input id="calcUnit" type="number" step="0.01" inputmode="decimal" value="0.08" oninput="calculatePrice()" /></div>
+          </div>
+          <div class="row3">
+            <div class="field"><label>En (cm)</label><input id="calcW" type="number" inputmode="decimal" placeholder="30" oninput="calculatePrice()" /></div>
+            <div class="field"><label>Boy (cm)</label><input id="calcH" type="number" inputmode="decimal" placeholder="30" oninput="calculatePrice()" /></div>
+            <div class="field"><label>Adet</label><input id="calcQty" type="number" inputmode="numeric" value="1" oninput="calculatePrice()" /></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Lazer süresi (dk)</label><input id="calcMin" type="number" inputmode="decimal" placeholder="10" oninput="calculatePrice()" /></div>
+            <div class="field"><label>Dakika ücreti</label><input id="calcMinPrice" type="number" inputmode="decimal" value="8" oninput="calculatePrice()" /></div>
+          </div>
+          <div class="row3">
+            <div class="field"><label>Tasarım ücreti</label><input id="calcDesign" type="number" inputmode="decimal" value="0" oninput="calculatePrice()" /></div>
+            <div class="field"><label>Ek maliyet</label><input id="calcExtra" type="number" inputmode="decimal" value="0" oninput="calculatePrice()" /></div>
+            <div class="field"><label>Kâr %</label><input id="calcProfit" type="number" inputmode="decimal" value="35" oninput="calculatePrice()" /></div>
+          </div>
+          <div class="resultBox">
+            <div class="small">Tahmini satış fiyatı</div>
+            <div id="calcTotal" class="big">0 TL</div>
+            <div id="calcBreakdown" class="small">Ölçü ve maliyetleri girince hesaplanır.</div>
+          </div>
+          <div class="field" style="margin-top:10px"><label>Müşteri seçip siparişe aktar</label><select id="calcCustomer"></select></div>
+          <div class="btns">
+            <button onclick="copyOffer()">Teklif Mesajı Kopyala</button>
+            <button class="secondary" onclick="saveCalcAsOrder()">Siparişe Aktar</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="cash" class="view">
+        <h2>Kasa & notlar</h2>
+        <div class="card">
+          <h3>Gider / kasa kaydı</h3>
+          <div class="row">
+            <div class="field"><label>Tip</label><select id="cashType"><option value="gider">Gider</option><option value="gelir">Gelir</option></select></div>
+            <div class="field"><label>Tutar</label><input id="cashAmount" type="number" inputmode="decimal" placeholder="0" /></div>
+          </div>
+          <div class="field"><label>Açıklama</label><input id="cashDesc" placeholder="Örn: MDF alımı / kargo / ekstra ödeme" /></div>
+          <div class="field"><label>Tarih</label><input id="cashDate" type="date" /></div>
+          <button onclick="addCash()">Kasa Kaydı Ekle</button>
+        </div>
+        <div class="card">
+          <h3>Bu ay kasa özeti</h3>
+          <div class="grid">
+            <div class="item"><div class="meta">Gelir</div><div id="cashIncome" class="money pos">0 TL</div></div>
+            <div class="item"><div class="meta">Gider</div><div id="cashExpense" class="money neg">0 TL</div></div>
+          </div>
+          <div class="line"></div>
+          <div id="cashList" class="list"></div>
+        </div>
+      </section>
+
+      <section id="notes" class="view">
+        <h2>Lazer ayar defteri</h2>
+        <div class="card">
+          <div class="field"><label>Başlık</label><input id="noteTitle" placeholder="Örn: 100W CO₂ 2.7 mm MDF kesim" /></div>
+          <div class="row3">
+            <div class="field"><label>Makine</label><input id="noteMachine" placeholder="CO₂ / Fiber" /></div>
+            <div class="field"><label>Malzeme</label><input id="noteMaterial" placeholder="MDF / pleksi" /></div>
+            <div class="field"><label>İşlem</label><input id="noteProcess" placeholder="Kesim / kazıma" /></div>
+          </div>
+          <div class="field"><label>Ayar / not</label><textarea id="noteBody" placeholder="Speed, power, frequency, hatch, pass, odak, hava vb."></textarea></div>
+          <button onclick="addNote()">Ayar Notu Kaydet</button>
+        </div>
+        <input class="search" id="noteSearch" placeholder="Ayar ara..." oninput="renderAll()" />
+        <div id="noteList" class="list"></div>
+      </section>
+
+      <section id="backup" class="view">
+        <h2>Yedekleme</h2>
+        <div class="card">
+          <h3>Yedek al</h3>
+          <p class="meta">Veriler bu telefondaki tarayıcı hafızasında tutulur. Ara ara yedek alıp iCloud Drive’a kaydetmen iyi olur.</p>
+          <div class="btns">
+            <button onclick="downloadBackup()">Yedek İndir</button>
+            <button class="secondary" onclick="copyBackup()">Yedeği Kopyala</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Yedek yükle</h3>
+          <div class="field"><label>JSON yedek dosyası seç</label><input type="file" id="restoreFile" accept="application/json,.json" onchange="restoreFromFile(event)" /></div>
+          <div class="field"><label>Veya yedek metnini yapıştır</label><textarea id="restoreText" placeholder="Kopyaladığın yedek metnini buraya yapıştır"></textarea></div>
+          <button class="warn" onclick="restoreFromText()">Yedeği Geri Yükle</button>
+        </div>
+        <div class="card dangerZone">
+          <h3>Tehlikeli bölge</h3>
+          <p class="meta">Tüm kayıtları siler. Önce yedek al kardo, sonra ağlamayalım 😄</p>
+          <button class="danger" onclick="wipeData()">Tüm Verileri Sil</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab active" data-view="dashboard" onclick="openView('dashboard')"><span>🏠</span>Özet</button>
+    <button class="tab" data-view="customers" onclick="openView('customers')"><span>👥</span>Müşteri</button>
+    <button class="tab" data-view="cari" onclick="openView('cari')"><span>💳</span>Cari</button>
+    <button class="tab" data-view="orders" onclick="openView('orders')"><span>📦</span>Sipariş</button>
+    <button class="tab" data-view="calc" onclick="openView('calc')"><span>🧮</span>Fiyat</button>
+    <button class="tab" data-view="backup" onclick="openView('backup')"><span>⚙️</span>Ayar</button>
+  </nav>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const KEY = 'naz_atolye_takip_v1';
+    const TL = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 });
+    const todayISO = () => new Date().toISOString().slice(0,10);
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+    const n = (v) => Number(String(v || 0).replace(',', '.')) || 0;
+    let db = load();
+
+    function freshDb(){ return { customers: [], transactions: [], orders: [], cash: [], notes: [], createdAt: new Date().toISOString(), version: 1 }; }
+    function load(){
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (!raw) return freshDb();
+        const parsed = JSON.parse(raw);
+        return { ...freshDb(), ...parsed };
+      } catch(e){ return freshDb(); }
+    }
+    function save(){ localStorage.setItem(KEY, JSON.stringify(db)); renderAll(); }
+    function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 1800); }
+    function money(v){ return TL.format(Math.round(n(v))); }
+    function byId(id){ return document.getElementById(id); }
+    function esc(s){ return String(s ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
+    function customerName(id){ return db.customers.find(c=>c.id===id)?.name || 'Müşteri seçilmedi'; }
+    function phoneClean(v){ return String(v||'').replace(/[^0-9]/g,''); }
+    function balanceForCustomer(id){
+      const txBal = db.transactions.filter(t=>t.customerId===id).reduce((sum,t)=> sum + (t.type==='alacak' ? n(t.amount) : -n(t.amount)), 0);
+      const orderBal = db.orders.filter(o=>o.customerId===id && o.status !== 'İptal').reduce((sum,o)=> sum + Math.max(0, n(o.total)-n(o.paid)), 0);
+      return txBal + orderBal;
+    }
+    function openView(id){
+      document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id===id));
+      document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.view===id));
+      window.scrollTo({top:0, behavior:'smooth'});
+      renderAll();
+    }
+
+    function renderSelects(){
+      const opts = ['<option value="">Müşteri seç</option>'].concat(db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`)).join('');
+      ['txCustomer','orderCustomer','calcCustomer'].forEach(id=>{ const el=byId(id); if(el){ const old=el.value; el.innerHTML=opts; el.value=old; } });
+    }
+
+    function renderDashboard(){
+      const totalReceivable = db.customers.reduce((sum,c)=>sum + Math.max(0, balanceForCustomer(c.id)), 0);
+      const today = todayISO();
+      const todayIncome = db.transactions.filter(t=>t.type==='tahsilat' && t.date===today).reduce((s,t)=>s+n(t.amount),0) + db.cash.filter(c=>c.type==='gelir' && c.date===today).reduce((s,c)=>s+n(c.amount),0);
+      const openOrders = db.orders.filter(o=>!['Teslim Edildi','İptal'].includes(o.status)).length;
+      byId('statReceivable').textContent = money(totalReceivable);
+      byId('statTodayIncome').textContent = money(todayIncome);
+      byId('statOpenOrders').textContent = openOrders;
+      byId('statCustomers').textContent = db.customers.length;
+
+      const upcoming = db.orders.filter(o=>!['Teslim Edildi','İptal'].includes(o.status) && o.due).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,5);
+      byId('dashDue').innerHTML = upcoming.length ? upcoming.map(o=>`
+        <div class="item"><div class="itemTop"><div><div class="title">${esc(o.title)}</div><div class="meta">${esc(customerName(o.customerId))} • ${esc(o.due)} • ${esc(o.material||'')}</div></div><span class="badge warn">${esc(o.status)}</span></div></div>`).join('') : '<div class="empty">Yaklaşan teslim yok.</div>';
+
+      const debtors = db.customers.map(c=>({c, bal: balanceForCustomer(c.id)})).filter(x=>x.bal>0).sort((a,b)=>b.bal-a.bal).slice(0,5);
+      byId('dashDebtors').innerHTML = debtors.length ? debtors.map(x=>`
+        <div class="item"><div class="itemTop"><div><div class="title">${esc(x.c.name)}</div><div class="meta">${esc(x.c.phone||'Telefon yok')}</div></div><div class="money neg">${money(x.bal)}</div></div></div>`).join('') : '<div class="empty">Borçlu müşteri görünmüyor.</div>';
+    }
+
+    function addCustomer(){
+      const name = byId('customerName').value.trim();
+      if(!name) return toast('Müşteri adı lazım kardo');
+      db.customers.unshift({ id: uid(), name, phone: byId('customerPhone').value.trim(), tag: byId('customerTag').value.trim(), address: byId('customerAddress').value.trim(), note: byId('customerNote').value.trim(), createdAt: new Date().toISOString() });
+      ['customerName','customerPhone','customerTag','customerAddress','customerNote'].forEach(id=>byId(id).value='');
+      save(); toast('Müşteri kaydedildi');
+    }
+    function renderCustomers(){
+      const q = byId('customerSearch')?.value?.toLowerCase() || '';
+      const rows = db.customers.filter(c=>[c.name,c.phone,c.tag,c.address,c.note].join(' ').toLowerCase().includes(q));
+      byId('customerList').innerHTML = rows.length ? rows.map(c=>{
+        const bal = balanceForCustomer(c.id);
+        const phone = phoneClean(c.phone);
+        return `<div class="item">
+          <div class="itemTop"><div><div class="title">${esc(c.name)}</div><div class="meta">${esc(c.phone||'Telefon yok')} ${c.tag ? '• '+esc(c.tag):''}<br>${esc(c.address||'')}</div></div><div class="money ${bal>0?'neg':'pos'}">${money(bal)}</div></div>
+          ${c.note ? `<div class="meta" style="margin-top:8px">Not: ${esc(c.note)}</div>`:''}
+          <div class="btns" style="margin-top:10px">
+            ${phone ? `<button class="good" onclick="window.location.href='tel:${phone}'">Ara</button><button class="secondary" onclick="window.location.href='https://wa.me/90${phone.replace(/^0/,'')}'">WhatsApp</button>`:''}
+            <button class="secondary" onclick="quickTx('${c.id}')">Cari gir</button>
+            <button class="danger" onclick="deleteCustomer('${c.id}')">Sil</button>
+          </div>
+        </div>`;
+      }).join('') : '<div class="empty">Müşteri bulunamadı.</div>';
+    }
+    function quickTx(id){ openView('cari'); byId('txCustomer').value = id; byId('txAmount').focus(); }
+    function deleteCustomer(id){
+      if(!confirm('Bu müşteri ve ona bağlı cari/sipariş kayıtları silinsin mi?')) return;
+      db.customers = db.customers.filter(c=>c.id!==id);
+      db.transactions = db.transactions.filter(t=>t.customerId!==id);
+      db.orders = db.orders.filter(o=>o.customerId!==id);
+      save(); toast('Müşteri silindi');
+    }
+
+    function addTransaction(){
+      const customerId = byId('txCustomer').value;
+      const amount = n(byId('txAmount').value);
+      if(!customerId) return toast('Müşteri seç kardo');
+      if(amount <= 0) return toast('Tutar girmen lazım');
+      db.transactions.unshift({ id: uid(), customerId, type: byId('txType').value, amount, desc: byId('txDesc').value.trim(), date: byId('txDate').value || todayISO(), createdAt: new Date().toISOString() });
+      ['txAmount','txDesc'].forEach(id=>byId(id).value=''); byId('txDate').value=todayISO();
+      save(); toast('Cari hareket kaydedildi');
+    }
+    function renderTransactions(){
+      const q = byId('cariSearch')?.value?.toLowerCase() || '';
+      const rows = db.transactions.filter(t=>[customerName(t.customerId), t.desc, t.type, t.date].join(' ').toLowerCase().includes(q)).slice(0,100);
+      byId('txList').innerHTML = rows.length ? rows.map(t=>`
+        <div class="item"><div class="itemTop"><div><div class="title">${esc(customerName(t.customerId))}</div><div class="meta">${esc(t.date)} • ${esc(t.desc||'Açıklama yok')}</div></div><div><span class="badge ${t.type==='tahsilat'?'good':'bad'}">${t.type==='tahsilat'?'Tahsilat':'Alacak'}</span><div class="money ${t.type==='tahsilat'?'pos':'neg'}" style="text-align:right;margin-top:6px">${money(t.amount)}</div></div></div><div class="btns" style="margin-top:10px"><button class="danger" onclick="deleteTx('${t.id}')">Sil</button></div></div>`).join('') : '<div class="empty">Cari hareket yok.</div>';
+    }
+    function deleteTx(id){ if(confirm('Bu cari hareket silinsin mi?')){ db.transactions = db.transactions.filter(t=>t.id!==id); save(); } }
+
+    function addOrder(){
+      const customerId = byId('orderCustomer').value;
+      const title = byId('orderTitle').value.trim();
+      if(!customerId) return toast('Müşteri seç kardo');
+      if(!title) return toast('İş adı lazım');
+      db.orders.unshift({ id: uid(), customerId, title, material: byId('orderMaterial').value.trim(), qty: n(byId('orderQty').value) || 1, due: byId('orderDue').value, total: n(byId('orderTotal').value), paid: n(byId('orderPaid').value), status: byId('orderStatus').value, note: byId('orderNote').value.trim(), createdAt: new Date().toISOString() });
+      ['orderTitle','orderMaterial','orderQty','orderDue','orderTotal','orderPaid','orderNote'].forEach(id=>byId(id).value=''); byId('orderStatus').value='Bekliyor';
+      save(); toast('Sipariş kaydedildi');
+    }
+    function renderOrders(){
+      const q = byId('orderSearch')?.value?.toLowerCase() || '';
+      const f = byId('orderFilter')?.value || 'all';
+      const rows = db.orders.filter(o=>(f==='all'||o.status===f) && [o.title,o.material,o.note,customerName(o.customerId),o.status].join(' ').toLowerCase().includes(q));
+      byId('orderList').innerHTML = rows.length ? rows.map(o=>{
+        const remaining = Math.max(0, n(o.total)-n(o.paid));
+        const statusClass = o.status==='Teslim Edildi' ? 'good' : o.status==='İptal' ? 'dark' : o.status==='Hazır' ? 'warn' : 'bad';
+        return `<div class="item"><div class="itemTop"><div><div class="title">${esc(o.title)}</div><div class="meta">${esc(customerName(o.customerId))} • ${esc(o.material||'Malzeme yok')} • Adet: ${esc(o.qty||1)}<br>Teslim: ${esc(o.due||'Tarih yok')}</div></div><span class="badge ${statusClass}">${esc(o.status)}</span></div>
+        <div class="grid" style="margin-top:10px"><div class="item"><div class="meta">Toplam</div><div class="money">${money(o.total)}</div></div><div class="item"><div class="meta">Kalan</div><div class="money neg">${money(remaining)}</div></div></div>
+        ${o.note ? `<div class="meta" style="margin-top:8px">Not: ${esc(o.note)}</div>`:''}
+        <div class="btns" style="margin-top:10px">
+          <button class="good" onclick="setOrderStatus('${o.id}','Hazır')">Hazır</button>
+          <button class="secondary" onclick="setOrderStatus('${o.id}','Teslim Edildi')">Teslim</button>
+          <button class="secondary" onclick="copyOrderMsg('${o.id}')">Mesaj</button>
+          <button class="danger" onclick="deleteOrder('${o.id}')">Sil</button>
+        </div></div>`;
+      }).join('') : '<div class="empty">Sipariş yok.</div>';
+    }
+    function setOrderStatus(id,status){ const o=db.orders.find(x=>x.id===id); if(o){o.status=status; save(); toast('Sipariş durumu güncellendi');} }
+    function deleteOrder(id){ if(confirm('Sipariş silinsin mi?')){ db.orders = db.orders.filter(o=>o.id!==id); save(); } }
+    function copyOrderMsg(id){
+      const o=db.orders.find(x=>x.id===id); if(!o) return;
+      const msg = `Merhaba, ${o.title} siparişinizin durumu: ${o.status}.\nToplam: ${money(o.total)}\nKalan: ${money(Math.max(0,n(o.total)-n(o.paid)))}\nTeslim tarihi: ${o.due || '-'}\nNAZ Reklam Lazer Kesim Atölyesi`;
+      copyText(msg);
+    }
+
+    function fillMaterialPrice(){ const sel=byId('calcMaterial'); byId('calcUnit').value = sel.options[sel.selectedIndex].dataset.price || 0; }
+    function calculatePrice(){
+      const w=n(byId('calcW').value), h=n(byId('calcH').value), qty=n(byId('calcQty').value)||1, unit=n(byId('calcUnit').value);
+      const minutes=n(byId('calcMin').value), minPrice=n(byId('calcMinPrice').value), design=n(byId('calcDesign').value), extra=n(byId('calcExtra').value), profit=n(byId('calcProfit').value);
+      const area = w*h*qty;
+      const material = area*unit;
+      const laser = minutes*minPrice;
+      const subtotal = material + laser + design + extra;
+      const total = subtotal * (1 + profit/100);
+      byId('calcTotal').textContent = money(total);
+      byId('calcBreakdown').textContent = `Alan: ${Math.round(area)} cm² • Malzeme: ${money(material)} • Lazer: ${money(laser)} • Ek/Tasarım: ${money(extra+design)} • Kâr: %${profit}`;
+      return { area, material, laser, subtotal, total };
+    }
+    function copyOffer(){
+      const r = calculatePrice();
+      const title = byId('calcTitle').value.trim() || 'istemiş olduğunuz ürün';
+      const msg = `Merhaba,\n${title} için tahmini fiyatımız: ${money(r.total)}\nMalzeme: ${byId('calcMaterial').value}\nAdet: ${byId('calcQty').value || 1}\nNAZ Reklam Lazer Kesim Atölyesi`;
+      copyText(msg);
+    }
+    function saveCalcAsOrder(){
+      const customerId = byId('calcCustomer').value;
+      if(!customerId) return toast('Siparişe aktarmak için müşteri seç');
+      const r = calculatePrice();
+      const title = byId('calcTitle').value.trim() || 'Fiyat hesaplamadan aktarılan iş';
+      db.orders.unshift({ id: uid(), customerId, title, material: byId('calcMaterial').value, qty: n(byId('calcQty').value)||1, due: '', total: Math.round(r.total), paid: 0, status:'Bekliyor', note:`Hesap: ${byId('calcBreakdown').textContent}`, createdAt: new Date().toISOString() });
+      save(); toast('Fiyat siparişe aktarıldı'); openView('orders');
+    }
+
+    function addCash(){
+      const amount = n(byId('cashAmount').value);
+      if(amount<=0) return toast('Tutar girmen lazım');
+      db.cash.unshift({ id: uid(), type: byId('cashType').value, amount, desc: byId('cashDesc').value.trim(), date: byId('cashDate').value || todayISO(), createdAt: new Date().toISOString() });
+      ['cashAmount','cashDesc'].forEach(id=>byId(id).value=''); byId('cashDate').value=todayISO();
+      save(); toast('Kasa kaydı eklendi');
+    }
+    function renderCash(){
+      const ym = todayISO().slice(0,7);
+      const monthRows = db.cash.filter(c=>String(c.date).startsWith(ym));
+      const income = monthRows.filter(c=>c.type==='gelir').reduce((s,c)=>s+n(c.amount),0);
+      const expense = monthRows.filter(c=>c.type==='gider').reduce((s,c)=>s+n(c.amount),0);
+      byId('cashIncome').textContent = money(income);
+      byId('cashExpense').textContent = money(expense);
+      byId('cashList').innerHTML = db.cash.slice(0,80).map(c=>`<div class="item"><div class="itemTop"><div><div class="title">${esc(c.desc||'Kasa kaydı')}</div><div class="meta">${esc(c.date)}</div></div><div class="money ${c.type==='gelir'?'pos':'neg'}">${c.type==='gelir'?'+':'-'} ${money(c.amount)}</div></div><div class="btns" style="margin-top:10px"><button class="danger" onclick="deleteCash('${c.id}')">Sil</button></div></div>`).join('') || '<div class="empty">Kasa kaydı yok.</div>';
+    }
+    function deleteCash(id){ if(confirm('Kasa kaydı silinsin mi?')){ db.cash=db.cash.filter(c=>c.id!==id); save(); } }
+
+    function addNote(){
+      const title = byId('noteTitle').value.trim();
+      if(!title) return toast('Başlık lazım kardo');
+      db.notes.unshift({ id: uid(), title, machine: byId('noteMachine').value.trim(), material: byId('noteMaterial').value.trim(), process: byId('noteProcess').value.trim(), body: byId('noteBody').value.trim(), createdAt: new Date().toISOString() });
+      ['noteTitle','noteMachine','noteMaterial','noteProcess','noteBody'].forEach(id=>byId(id).value=''); save(); toast('Ayar notu kaydedildi');
+    }
+    function renderNotes(){
+      const q = byId('noteSearch')?.value?.toLowerCase() || '';
+      const rows = db.notes.filter(no=>[no.title,no.machine,no.material,no.process,no.body].join(' ').toLowerCase().includes(q));
+      byId('noteList').innerHTML = rows.length ? rows.map(no=>`<div class="item"><div class="itemTop"><div><div class="title">${esc(no.title)}</div><div class="meta">${esc(no.machine||'')} • ${esc(no.material||'')} • ${esc(no.process||'')}</div></div><button class="danger" onclick="deleteNote('${no.id}')">Sil</button></div>${no.body ? `<div class="meta" style="white-space:pre-wrap;margin-top:8px">${esc(no.body)}</div>`:''}</div>`).join('') : '<div class="empty">Ayar notu yok.</div>';
+    }
+    function deleteNote(id){ if(confirm('Ayar notu silinsin mi?')){ db.notes=db.notes.filter(no=>no.id!==id); save(); } }
+
+    function backupObj(){ return { app:'NAZ Atölye Takip', exportedAt: new Date().toISOString(), data: db }; }
+    function downloadBackup(){
+      const blob = new Blob([JSON.stringify(backupObj(), null, 2)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = `naz-atolye-yedek-${todayISO()}.json`; a.click(); URL.revokeObjectURL(a.href);
+      toast('Yedek indiriliyor');
+    }
+    function copyBackup(){ copyText(JSON.stringify(backupObj())); }
+    function restoreData(obj){
+      const data = obj.data || obj;
+      if(!data.customers || !data.transactions || !data.orders) throw new Error('Geçersiz yedek');
+      db = { ...freshDb(), ...data };
+      localStorage.setItem(KEY, JSON.stringify(db)); renderAll(); toast('Yedek yüklendi');
+    }
+    function restoreFromFile(e){
+      const file = e.target.files[0]; if(!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { try { restoreData(JSON.parse(reader.result)); } catch(err){ toast('Yedek okunamadı'); } };
+      reader.readAsText(file);
+    }
+    function restoreFromText(){
+      try { restoreData(JSON.parse(byId('restoreText').value)); byId('restoreText').value=''; } catch(e){ toast('Yedek metni hatalı'); }
+    }
+    function wipeData(){
+      if(confirm('Emin misin? Tüm veriler silinecek.')){ db=freshDb(); localStorage.setItem(KEY, JSON.stringify(db)); renderAll(); toast('Veriler silindi'); }
+    }
+    async function copyText(txt){
+      try { await navigator.clipboard.writeText(txt); toast('Kopyalandı'); }
+      catch(e){
+        const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('Kopyalandı');
+      }
+    }
+    function setDefaultDates(){ ['txDate','cashDate'].forEach(id=>{ if(byId(id) && !byId(id).value) byId(id).value=todayISO(); }); }
+    function renderAll(){ renderSelects(); renderDashboard(); renderCustomers(); renderTransactions(); renderOrders(); renderCash(); renderNotes(); calculatePrice(); }
+
+    setDefaultDates(); renderAll();
+  </script>
+</body>
+</html>
